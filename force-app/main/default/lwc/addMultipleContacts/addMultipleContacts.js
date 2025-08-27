@@ -12,6 +12,7 @@ export default class AddMultipleContacts extends LightningElement {
 
     @api recordId;
     @track contacts =[];
+    allSelected = false
     isLoading = false;
 
     @wire(getObjectInfo, { objectApiName: CONTACT_OBJECT })
@@ -26,6 +27,36 @@ export default class AddMultipleContacts extends LightningElement {
     connectedCallback() {
         this.addNewClickHandler();
     }
+
+     toggleContactSelection(event) {
+        const tempId = Number(event.target.dataset.tempid);
+        const contact = this.contacts.find(c => c.tempId === tempId);
+        if (contact) {
+            contact.selected = event.target.checked;
+        }
+        this.allSelected = this.contacts.length > 0 && this.contacts.every(c => c.selected);
+    }
+ toggleSelectAll(event) {
+        const checked = event.target.checked;
+        this.contacts.forEach(c => c.selected = checked);
+        this.allSelected = checked;
+    }
+
+   
+    deleteSelectedContacts() {
+        const selectedCount = this.contacts.filter(c => c.selected).length;
+        if (this.contacts.length === 1 || selectedCount === 0) {
+            this.showToast('Please select at least one contact to delete (cannot delete last contact).');
+            return;
+        }
+        if (this.contacts.length - selectedCount < 1) {
+            this.showToast('You cannot delete all contacts. At least one contact must remain.');
+            return;
+        }
+        this.contacts = this.contacts.filter(c => !c.selected);
+        this.allSelected = false;
+    }
+
 
     deleteClickHandler(event) {
    if(this.contacts.length == 1) {
@@ -66,6 +97,7 @@ let response = await saveMultipleContacts({ contacts: this.contacts });
 }
 
   this.isLoading = false;
+  
  
 }else{
 
@@ -106,7 +138,8 @@ checkControlsValidity() {
          FirstName: '',
         LastName: '',
         Email: '',
-        GenderIdentity: ''
+        GenderIdentity: '',
+        selected: false
      });
     }
 }

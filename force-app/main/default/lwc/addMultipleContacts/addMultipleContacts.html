@@ -13,6 +13,9 @@
         <table>
             <thead>
                 <tr>
+                    <td>
+                        <lightning-input type="checkbox" variant="label-hidden" checked={allSelected} onchange={toggleSelectAll}></lightning-input>
+                    </td>
                     <td>First Name</td>
                     <td>Last Name <span class="slds-text-color_destructive">*</span></td>
                     <td>Email</td>
@@ -25,6 +28,9 @@
             <tbody>
                 <template for:each={contacts} for:item="contact">
                     <tr key={contact.tempId}>
+                        <td>
+                            <lightning-input type="checkbox" variant="label-hidden" data-tempid={contact.tempId} checked={contact.selected} onchange={toggleContactSelection}></lightning-input>
+                        </td>
                     <td>
                         <lightning-input label="First Name" variant="label-hidden" data-tempid={contact.tempId} name = "FirstName" placeholder="Enter First Name" onblur={elementChangeHandler}></lightning-input>
                     </td>
@@ -45,6 +51,7 @@
                 </template>
             </tbody>
         </table>
+         <lightning-button label="Delete Selected" onclick={deleteSelectedContacts} class="slds-m-top_small"></lightning-button>
     </div>
 
     <!-- Footer -->
